@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  SHORTS BASE TEMPLATE (1080x1920, 9:16, 30fps)
+  Clone this file into work/<project>/index.html and fill in:
+  1. VIDEO_MODE: "comparison" | "news" | "tutorial" | "workflow"
+  2. captionLines, metaMap, and GSAP zoom keyframes locked to inspected PNG frames.
+-->
+<html lang="en" data-resolution="portrait" data-fps="30">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@600;800&family=Space+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #06080f;
+        --gold: #f5c451;
+        --cyan: #38bdf8;
+        --green: #4ade80;
+        --font-display: "Archivo Black", "Arial Black", sans-serif;
+        --font-mono: "Space Mono", monospace;
+        --font-sans: "Inter", "Segoe UI", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--bg); color: #fff; font-family: var(--font-sans);
+      }
+      #root {
+        position: relative; width: 1080px; height: 1920px;
+        background: var(--bg); overflow: hidden;
+      }
+
+      /* 1. Animated Dark Aurora Background */
+      .aurora-orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.42; pointer-events: none; }
+      #orb-indigo { width: 680px; height: 680px; top: -120px; left: -140px; background: radial-gradient(circle, rgba(99, 102, 241, 0.75), transparent 70%); }
+      #orb-cyan { width: 620px; height: 620px; top: 520px; right: -180px; background: radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%); }
+      #orb-emerald { width: 720px; height: 720px; bottom: -160px; left: 160px; background: radial-gradient(circle, rgba(16, 185, 129, 0.5), transparent 70%); }
+      .dot-texture {
+        position: absolute; inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+        background-size: 24px 24px; opacity: 0.55; pointer-events: none;
+      }
+
+      /* 2. Top Stage (Mode-Aware Logos + Kinetic Callout Pill) */
+      .top-stage {
+        position: absolute; top: 105px; left: 56px; right: 56px; height: 360px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; z-index: 20;
+      }
+      .logo-row { display: flex; align-items: center; justify-content: center; gap: 34px; }
+      .logo-box {
+        width: 148px; height: 148px; border-radius: 32px; padding: 16px;
+        background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
+        border: 2px solid rgba(255, 255, 255, 0.16); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+        display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.4);
+      }
+      .logo-box.active { border-color: var(--gold); box-shadow: 0 0 38px rgba(245, 196, 81, 0.42); }
+      .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+      .vs-badge {
+        font-family: var(--font-display); font-size: 46px; color: #06080f; background: var(--gold);
+        padding: 12px 26px; border-radius: 18px; box-shadow: 0 12px 28px rgba(245, 196, 81, 0.4);
+        opacity: 0; transform: scale(0.3);
+      }
+      .callout-badge {
+        font-family: var(--font-display); font-size: 42px; text-transform: uppercase; letter-spacing: 0.02em;
+        padding: 16px 36px; border-radius: 18px; background: rgba(15, 23, 42, 0.88);
+        border: 2px solid var(--cyan); color: #fff; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); text-align: center;
+      }
+
+      /* 3. Glassmorphic Browser Window with Dynamic AI Rim-Light */
+      .screen-frame {
+        position: absolute; top: 500px; left: 30px; width: 1020px; height: 625px;
+        border-radius: 26px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.24);
+        background: rgba(10, 14, 26, 0.85);
+        box-shadow: 0 0 70px rgba(56, 189, 248, 0.28), 0 28px 70px rgba(0, 0, 0, 0.75);
+        transition: box-shadow 0.25s ease, border-color 0.25s ease; z-index: 15;
+      }
+      .screen-frame.glow-indigo { border-color: rgba(129, 140, 248, 0.75); box-shadow: 0 0 85px rgba(99, 102, 241, 0.45), 0 28px 70px rgba(0, 0, 0, 0.75); }
+      .screen-frame.glow-emerald { border-color: rgba(52, 211, 153, 0.75); box-shadow: 0 0 85px rgba(16, 185, 129, 0.45), 0 28px 70px rgba(0, 0, 0, 0.75); }
+      .screen-frame.glow-cyan { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 80px rgba(56, 189, 248, 0.35), 0 28px 70px rgba(0, 0, 0, 0.75); }
+      .mac-bar {
+        height: 44px; background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex; align-items: center; gap: 10px; padding: 0 20px;
+      }
+      .dot { width: 13px; height: 13px; border-radius: 50%; }
+      .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+      .mac-url { margin-left: 12px; font-family: var(--font-mono); font-size: 18px; color: #cbd5e1; }
+      .screen-viewport { width: 1020px; height: 581px; overflow: hidden; position: relative; }
+      #screen-vid { position: absolute; inset: 0; width: 1020px; height: 581px; object-fit: cover; transform-origin: 50% 50%; }
+
+      /* 4. Safe-Zone Captions (bottom: 21%) */
+      .caption-zone { position: absolute; bottom: 21%; left: 48px; right: 48px; display: flex; justify-content: center; z-index: 30; }
+      .caption-pill {
+        background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(245, 196, 81, 0.5);
+        padding: 18px 34px; border-radius: 26px; font-size: 42px; font-weight: 800; line-height: 1.28;
+        text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+      }
+      .cap-word { color: #ffffff; }
+      .cap-word.active { color: var(--gold); transform: scale(1.06); }
+
+      /* 5. Universal Follow / Subscribe Outro CTA (bottom: 6%, final 2.5s) */
+      .cta-zone { position: absolute; bottom: 6%; left: 60px; right: 60px; display: flex; justify-content: center; z-index: 35; }
+      #cta-card {
+        position: relative; display: flex; align-items: center; gap: 20px; padding: 18px 34px;
+        border-radius: 999px; background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(245, 196, 81, 0.75);
+        box-shadow: 0 0 42px rgba(245, 196, 81, 0.32), 0 14px 36px rgba(0, 0, 0, 0.7);
+        opacity: 0; transform: translateY(30px) scale(0.85);
+      }
+      #cta-card.subscribed { border-color: var(--green); box-shadow: 0 0 46px rgba(74, 222, 128, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7); }
+      #bell-icon {
+        width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; background: var(--gold); color: #06080f; font-size: 24px;
+      }
+      .cta-text { font-family: var(--font-display); font-size: 28px; letter-spacing: 0.02em; color: #fff; }
+      .cta-btn {
+        font-family: var(--font-mono); font-size: 22px; font-weight: 700; padding: 10px 22px;
+        border-radius: 999px; background: var(--gold); color: #06080f;
+      }
+      .cta-btn.done { background: var(--green); color: #06080f; }
+      #cursor-click { position: absolute; right: 24px; bottom: -14px; font-size: 34px; opacity: 0; transform: translate(16px, 16px); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920">
+      <div class="aurora-orb" id="orb-indigo"></div>
+      <div class="aurora-orb" id="orb-cyan"></div>
+      <div class="aurora-orb" id="orb-emerald"></div>
+      <div class="dot-texture"></div>
+
+      <audio id="voice-sfx-track" src="assets/final_audio.wav" preload="auto"></audio>
+
+      <!-- Top Stage: Hide #vs-badge and #logo-secondary when mode !== "comparison" -->
+      <div class="top-stage">
+        <div class="logo-row">
+          <div class="logo-box" id="logo-primary"><img src="assets/logo1.svg" alt="Primary" /></div>
+          <div class="vs-badge" id="vs-badge">VS</div>
+          <div class="logo-box" id="logo-secondary"><img src="assets/logo2.svg" alt="Secondary" /></div>
+        </div>
+        <div class="callout-badge" id="callout-badge">AI UPDATE</div>
+      </div>
+
+      <div class="screen-frame glow-cyan" id="screen-frame">
+        <div class="mac-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="mac-url" id="mac-url">browser // live_demo</span>
+        </div>
+        <div class="screen-viewport">
+          <video id="screen-vid" src="assets/synced_screen.mp4" data-start="0" data-duration="30" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <div class="caption-zone"><div class="caption-pill" id="caption-pill"></div></div>
+
+      <!-- Universal Outro CTA -->
+      <div class="cta-zone">
+        <div id="cta-card">
+          <div id="bell-icon">🔔</div>
+          <div class="cta-text">DAILY AI &amp; TECH</div>
+          <div class="cta-btn" id="cta-btn">FOLLOW</div>
+          <div id="cursor-click">👆</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const VIDEO_MODE = "tutorial"; // "comparison" | "news" | "tutorial" | "workflow"
+      const tl = gsap.timeline({ paused: true });
+
+      const frameEl = document.getElementById("screen-frame");
+      const pillEl = document.getElementById("caption-pill");
+      const calloutEl = document.getElementById("callout-badge");
+      const urlEl = document.getElementById("mac-url");
+      const ctaCard = document.getElementById("cta-card");
+      const ctaBtn = document.getElementById("cta-btn");
+
+      // Only show VS & second logo in comparison mode
+      if (VIDEO_MODE !== "comparison") {
+        document.getElementById("vs-badge").style.display = "none";
+        document.getElementById("logo-secondary").style.display = "none";
+      }
+
+      const captionLines = [
+        { start: 0.0, end: 3.0, words: ["Replace", "with", "Whisper", "Hinglish", "captions"] }
+      ];
+      const metaMap = [
+        { t0: 0.0, t1: 30.0, url: "browser // live_demo", callout: "STEP 1 • DEMO", glow: "glow-cyan" }
+      ];
+
+      function updateDynamicState(t) {
+        const seg = metaMap.find((s) => t >= s.t0 && t < s.t1) || metaMap[metaMap.length - 1];
+        urlEl.textContent = seg.url;
+        calloutEl.textContent = seg.callout;
+        frameEl.classList.remove("glow-indigo", "glow-emerald", "glow-cyan");
+        frameEl.classList.add(seg.glow);
+
+        const isSubscribed = t >= 28.2; // Transforms in final 2s
+        ctaCard.classList.toggle("subscribed", isSubscribed);
+        ctaBtn.classList.toggle("done", isSubscribed);
+        ctaBtn.textContent = isSubscribed ? "SUBSCRIBED ✓" : "FOLLOW";
+
+        const line = captionLines.find((l) => t >= l.start && t < l.end) || captionLines[captionLines.length - 1];
+        const p = Math.max(0, Math.min(0.999, (t - line.start) / (line.end - line.start)));
+        const activeIdx = Math.floor(p * line.words.length);
+        pillEl.innerHTML = line.words.map((w, i) => `<span class="cap-word ${i === activeIdx ? "active" : ""}">${w}</span>`).join("");
+      }
+
+      // Drifting Aurora Orbs
+      tl.to("#orb-indigo", { x: 140, y: 120, duration: 15, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+        .to("#orb-cyan", { x: -160, y: -110, duration: 15, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+        .to("#orb-emerald", { x: 120, y: -130, duration: 15, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+
+      // Logo spring pop-in
+      tl.to("#logo-primary", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, 0.8);
+      if (VIDEO_MODE === "comparison") {
+        tl.to("#vs-badge", { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.0)" }, 1.1)
+          .to("#logo-secondary", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, 1.4);
+      }
+
+      // Outro Follow/Subscribe -> SUBSCRIBED ✓ (final 2.5s)
+      tl.to("#cta-card", { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, 27.5)
+        .to("#cursor-click", { opacity: 1, x: 0, y: 0, duration: 0.25, ease: "power2.out" }, 28.0)
+        .to("#bell-icon", { scale: 1.25, rotation: -18, duration: 0.14 }, 28.2)
+        .to("#bell-icon", { scale: 1.0, rotation: 15, duration: 0.14 }, 28.34)
+        .to("#bell-icon", { rotation: 0, duration: 0.14 }, 28.48);
+
+      tl.to({}, { duration: 0.01 }, 29.99);
+      tl.eventCallback("onUpdate", () => updateDynamicState(tl.time()));
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      updateDynamicState(0);
+    </script>
+  </body>
+</html>

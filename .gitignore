@@ -1,0 +1,23 @@
+# Video inputs & rendered outputs (keep .gitkeep)
+shorts/input/*
+!shorts/input/.gitkeep
+shorts/output/*
+!shorts/output/.gitkeep
+long/input/*
+!long/input/.gitkeep
+long/output/*
+!long/output/.gitkeep
+
+# Dependencies & Python virtual environment
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Working & temp files
+work/
+*.tmp.json
+*_words.json
+*.srt
+*.wav
+*.log
